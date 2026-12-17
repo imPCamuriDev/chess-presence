@@ -1,36 +1,12 @@
 using System.Diagnostics;
-using System.Text.RegularExpressions;
 using System.Windows.Automation;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace ChessPresence;
 
-internal record GamePage(string User, string Id, bool Finished)
+internal partial record GamePage
 {
-    static readonly Regex Profile = new(@"^/(?:[a-z]{2}/)?member/([a-z0-9_-]{1,50})/?$",RegexOptions.IgnoreCase);
-    static readonly Regex Live = new(@"^/(?:[a-z]{2}/)?game/(?:live/)?(\d+)/?$");
-    static readonly Regex Review = new(@"^/(?:[a-z]{2}/)?analysis/game/(?:live/)?(\d+)/?$");
-    static string PathOf(string url) => ChessWindow.Allowed(url) ? new Uri(url).AbsolutePath : "";
-    internal static string GameId(string url) => Live.Match(PathOf(url)).Groups[1].Value;
-
-    internal static GamePage? Parse(string url, IEnumerable<(string name,string url)> links)
-    {
-        string id=GameId(url);
-        if (id.Length==0) return null;
-        var players=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        bool finished=false;
-        foreach (var link in links)
-        {
-            var path=PathOf(link.url);
-            if (Review.Match(path).Groups[1].Value==id) finished=true;
-            var username=Profile.Match(path).Groups[1].Value;
-            if (username.Length>0 && link.name.Contains(username,StringComparison.OrdinalIgnoreCase) &&
-                link.name.Contains("avatar",StringComparison.OrdinalIgnoreCase)) players.Add(username);
-        }
-        return players.Count==1 ? new GamePage(players.Single(),id,finished) : null;
-    }
-
     static string Value(AutomationElement element) =>
         element.GetCurrentPropertyValue(ValuePattern.ValueProperty,true) as string ?? "";
 
@@ -57,22 +33,6 @@ internal sealed class GameWatch : ApplicationContext
     int pending;
     bool closed;
 
-    internal static string? FindGame(string json,GamePage page,long since)
-    {
-        using var doc=JsonDocument.Parse(json);
-        foreach(var item in doc.RootElement.GetProperty("games").EnumerateArray()){
-            if(GamePage.GameId(item.GetProperty("url").GetString()??"")!=page.Id) continue;
-            var end=item.GetProperty("end_time").GetInt64();
-            if(end<since || item.GetProperty("rules").GetString()!="chess") return "";
-            bool Mine(string color)=>string.Equals(item.GetProperty(color).GetProperty("username").GetString(),page.User,StringComparison.OrdinalIgnoreCase);
-            if(!Mine("white") && !Mine("black")) return "";
-            var pgn=item.GetProperty("pgn").GetString()??"";
-            if(!Regex.IsMatch(pgn,@"(?:^|\s)(1-0|0-1|1/2-1/2)\s*$")) return null;
-            return JsonSerializer.Serialize(new {auto=page.User,id=page.Id,pgn,month=DateTimeOffset.FromUnixTimeSeconds(end).ToString("yyyy-MM")});
-        }
-        return null;
-    }
-
     async void Review(GamePage page)
     {
         if (!opened.Add(page.Id)) return;
@@ -88,7 +48,7 @@ internal sealed class GameWatch : ApplicationContext
                     try {
                         foreach(var month in new[]{date,date.AddMinutes(-15)}.Select(d=>d.ToString("yyyy/MM",System.Globalization.CultureInfo.InvariantCulture)).Distinct()){
                             var json=await http.GetStringAsync($"https://api.chess.com/pub/player/{page.User}/games/{month}");
-                            payload=FindGame(json,page,since);
+                            payload=GamePage.FindGame(json,page,since);
                             if(payload!=null) break;
                         }
                     } finally {requests.Release();}

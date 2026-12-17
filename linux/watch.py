@@ -57,7 +57,26 @@ def walk(root, target):
 
 
 def document_url(doc):
-    return Atspi.Document.get_document_attribute_value(doc, "DocURL") or ""
+    for key in ("DocURL", "doc-url", "url", "URI"):
+        value = Atspi.Document.get_document_attribute_value(doc, key)
+        if value:
+            return value
+    return ""
+
+
+def snapshot(doc, title):
+    url = document_url(doc)
+    if game.fullmatch(url):
+        return [url, read_links(doc)]
+    # Chromium may expose hyperlink URIs but omit the document URL.
+    # Only accept a single explicit completed-game review in that case.
+    if not url and "chess.com" in title.lower():
+        links = read_links(doc)
+        ids = {match[1] for _, href in links if (match := re.fullmatch(
+            site.pattern + r"analysis/game/(?:live/)?([0-9]+)/?(?:[?#].*)?", href))}
+        if len(ids) == 1:
+            return ["https://www.chess.com/game/" + ids.pop(), links]
+    return "lobby" if site.match(url) else None
 
 
 def read_links(doc):
@@ -88,12 +107,9 @@ def main():
             if frame.get_state_set().contains(Atspi.StateType.DEFUNCT):
                 return
             for doc in walk(frame, Atspi.Role.DOCUMENT_WEB):
-                url = document_url(doc)
-                if game.fullmatch(url):
-                    print(json.dumps([url, read_links(doc)]), flush=True)
-                    break
-                if site.match(url):
-                    print("lobby", flush=True)
+                data = snapshot(doc, frame.get_name())
+                if data:
+                    print("lobby" if data == "lobby" else json.dumps(data), flush=True)
                     break
         except errors:
             continue

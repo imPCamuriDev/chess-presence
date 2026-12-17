@@ -7,7 +7,7 @@ Abra o Chess.com pelo navegador do computador, mostre a atividade no Discord e r
 | Discord Rich Presence com tempo de sessão | Sim | Sim |
 | Perfil do navegador padrão | Brave, Chrome ou Edge | Brave, Chrome, Chromium ou Edge, com alternativa via xdg-open |
 | Revisão local por PGN ou histórico público | Sim | Sim |
-| Identificação automática da conta e revisão ao terminar | Sim, na janela dedicada | Não disponível |
+| Identificação automática da conta e revisão ao terminar | Sim, na janela dedicada | Via AT-SPI, quando o navegador expõe os links |
 | Encerramento do RPC ao fechar a janela | Sim | Em X11 com xdotool, se detectar a janela |
 
 ## 1. Obtenha o Application ID obrigatório
@@ -56,6 +56,21 @@ Use uma sessão gráfica com Bash, xdg-utils e navegador instalado. Para executa
 Em X11, instale `xdotool` para detectar o fechamento da janela. No Wayland ou se a janela não for identificada, use **Ctrl+C** no terminal ao terminar para encerrar a presença. Se o navegador não oferecer o modo aplicativo compatível, o sistema abre uma aba comum.
 
 Para revisar partidas, execute `./dist/linux/ChessPresence --review` em outro terminal. A revisão abre pelo navegador em um endereço local temporário (127.0.0.1). Mantenha o terminal aberto até terminar e encerre com **Ctrl+C**. Use **Buscar** ou importe o PGN. O comando `./dist/linux/ChessPresence --check` testa os arquivos da revisão sem abrir o navegador ou conectar ao Discord.
+
+### Revisão automática no Linux
+
+A identificação vem ativada. No Ubuntu ou Debian, instale as dependências no computador que vai executar o aplicativo.
+
+```bash
+sudo apt install python3-gi gir1.2-atspi-2.0 at-spi2-core libatk-adaptor xdg-utils
+./dist/linux/ChessPresence
+```
+
+Mantenha o arquivo `watch.py` e a pasta `Review` junto ao executável. Use o navegador padrão em modo aplicativo (Chrome, Chromium, Brave ou Edge). Entre no Chess.com pelo navegador e jogue na janela aberta pelo lançador. Deixe a tela de resultado aberta por alguns segundos. A revisão abre em outra janela assim que o arquivo mensal público confirmar a partida. Mantenha o terminal aberto para usar a revisão.
+
+O monitor usa o Python do sistema e a acessibilidade do desktop para localizar uma nova janela do Chess.com. Ele identifica o usuário pelo link do avatar. Se faltar o endereço da página, aceita apenas um número de partida inequívoco nos links de revisão. A análise requer uma partida recente e concluída da conta identificada. Não lê cookies nem campos de senha.
+
+A leitura por AT-SPI independe do xdotool. O navegador precisa expor a árvore de acessibilidade na sessão gráfica. Se o perfil ou a partida não aparecerem, tente fechar o navegador e abrir o lançador novamente. Navegadores isolados ou abas em uma janela já existente podem impedir a detecção. Com `--no-auto`, só o jogo e o RPC são iniciados. A opção `--review` continua disponível para importação manual.
 
 ## Discord
 

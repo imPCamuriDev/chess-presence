@@ -91,10 +91,7 @@ internal sealed class ChessWindow : Form
         }
     }
 
-    internal static bool Allowed(string url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
-        uri.Scheme == "https" && uri.IsDefaultPort && uri.UserInfo.Length == 0 &&
-        (uri.IdnHost == "www.chess.com" || uri.IdnHost == "chess.com");
+    internal static bool Allowed(string url) => GamePage.Allowed(url);
 
     async Task StartBrowser()
     {

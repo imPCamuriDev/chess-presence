@@ -7,7 +7,6 @@ import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'linux'))
 import watch
-print("AT-SPI API", [x for x in dir(watch.Atspi.Document) if "attr" in x])
 
 with tempfile.TemporaryDirectory() as folder:
     page = pathlib.Path(folder) / "test.html"
@@ -21,7 +20,6 @@ with tempfile.TemporaryDirectory() as folder:
                                 "--user-data-dir="+folder+"/profile","--app="+uri])
     try:
         time.sleep(2)
-        print("Applications", [(app.get_name(),[(f.get_name(),f.get_role_name()) for f in watch.children(app)]) for app in watch.children(watch.desktop)])
         for _ in range(25):
             time.sleep(1)
             for frame in watch.frames():
@@ -30,8 +28,15 @@ with tempfile.TemporaryDirectory() as folder:
                 for doc in watch.walk(frame, watch.Atspi.Role.DOCUMENT_WEB):
                     url = watch.document_url(doc)
                     links = watch.read_links(doc)
-                    print("Found", url, links)
-                    if url == uri and len(links)==2 and links[0][0]=='Avatar de TestUser':
+                    if len(links)==2 and links[0][0]=='Avatar de TestUser':
+                        from unittest.mock import patch
+                        with patch.object(watch, 'document_url', return_value=''):
+                            assert watch.snapshot(doc, frame.get_name())[0] == 'https://www.chess.com/game/42'
+                        with patch.object(watch, 'document_url', return_value='https://www.chess.com/game/42'):
+                            assert watch.snapshot(doc, frame.get_name())[1] == links
+                        with patch.object(watch, 'document_url', return_value='https://example.org'):
+                            assert watch.snapshot(doc, frame.get_name()) is None
+                        print("Document attribute available:", bool(url))
                         print("AT-SPI OK")
                         sys.exit(0)
         print([a.get_name() for a in watch.children(watch.desktop)])

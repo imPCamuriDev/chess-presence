@@ -17,11 +17,11 @@ Check(page==new GamePage("jogador","42",true),"perfil e revisão");
 Check(GamePage.Parse("https://www.chess.com/game/live/43",[profile,review])?.Finished==false,"partida em andamento");
 Check(GamePage.Parse("https://www.chess.com/game/42",[profile,("Avatar de outro","https://www.chess.com/member/outro")])==null,"perfil ambíguo");
 const string archive="""{"games":[{"url":"https://www.chess.com/game/live/42","end_time":100,"rules":"chess","white":{"username":"Jogador"},"black":{"username":"oponente"},"pgn":"1. e4 e5 1-0"}]}""";
-Check(GameWatch.FindGame(archive,page,99)?.Contains("1-0")==true,"partida concluída");
-Check(GameWatch.FindGame(archive,page,101)=="","partida anterior");
-Check(GameWatch.FindGame(archive,page with {User="visitante"},99)=="","partida de terceiros");
-Check(GameWatch.FindGame(archive,page with {Id="43"},99)==null,"aguardar publicação");
-Check(GameWatch.FindGame(archive.Replace("1-0","*"),page,99)==null,"sem resultado");
+Check(GamePage.FindGame(archive,page,99)?.Contains("1-0")==true,"partida concluída");
+Check(GamePage.FindGame(archive,page,101)=="","partida anterior");
+Check(GamePage.FindGame(archive,page with {User="visitante"},99)=="","partida de terceiros");
+Check(GamePage.FindGame(archive,page with {Id="43"},99)==null,"aguardar publicação");
+Check(GamePage.FindGame(archive.Replace("1-0","*"),page,99)==null,"sem resultado");
 Check(BrowserSession.GameTitle("Jogar online - Chess.com") &&
     !BrowserSession.GameTitle("Nova guia - Brave"), "Título da janela");
 foreach (var url in new[] { "http://chess.com", "https://chess.com.evil.org", "https://chess.com@evil.org", "file:///C:/", "javascript:void(0)", "https://chess.com:8000" })

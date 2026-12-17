@@ -5,10 +5,11 @@ const $=id=>document.getElementById(id)
 // WebView2 uses native messages. Linux serves the same UI on a private loopback URL.
 const host=window.chrome?.webview ?? Object.assign(new EventTarget(),{
   async postMessage(message) {
-    if(!/^[a-zA-Z0-9_-]{1,50}\/20\d\d\/(0[1-9]|1[0-2])$/.test(message)) return
+    const automatic=message==='ready' && /^\?auto=\d+$/.test(location.search)
+    if(!automatic && !/^[a-zA-Z0-9_-]{1,50}\/20\d\d\/(0[1-9]|1[0-2])$/.test(message)) return
     let data='{}'
     try {
-      const response=await fetch('./archive/'+message)
+      const response=await fetch(automatic?'./finished/'+location.search.slice(6):'./archive/'+message)
       if(response.ok) data=await response.text()
     } catch {}
     this.dispatchEvent(new MessageEvent('message',{data}))
