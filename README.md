@@ -68,7 +68,7 @@ Execute `.\dist\windows\Chess.com.exe --embedded` para usar um perfil separado d
 
 ## Revisão automática no Windows
 
-Abra o jogo por **app/Chess.com.exe** com Brave, Chrome ou Edge. O menu do cavalo tem a opção **Analisar automaticamente após jogar**, ativada por padrão. O modo integrado opcional continua com a revisão manual.
+Abra o jogo por **dist/windows/Chess.com.exe** com Brave, Chrome ou Edge. O menu do cavalo tem a opção **Analisar automaticamente após jogar**, ativada por padrão. O modo integrado opcional continua com a revisão manual.
 
 A cada 2,5 segundos, o monitor consulta pela acessibilidade do Windows o endereço da partida e os links da janela dedicada. Ele identifica o perfil pelo link do avatar e o fim do jogo pelo link de revisão correspondente. Se a partida mudar ou a janela fechar, o monitor também verifica a última partida observada. Não lê cookies, senhas ou dados de outras janelas.
 
