@@ -8,6 +8,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Testar leitura de links no Chrome com AT-SPI
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-gi gir1.2-atspi-2.0 at-spi2-core dbus-x11 xvfb
+          dbus-run-session -- xvfb-run -a /usr/bin/python3 tests/atspi_smoke.py
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'

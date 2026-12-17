@@ -11,6 +11,7 @@ dist/
 *.lnk
 *.pgn
 *.log
+__pycache__/
 application-id.txt
 .idea/
 .vscode/
