@@ -7,6 +7,7 @@ import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'linux'))
 import watch
+print("AT-SPI API", [x for x in dir(watch.Atspi.Document) if "attr" in x])
 
 with tempfile.TemporaryDirectory() as folder:
     page = pathlib.Path(folder) / "test.html"
@@ -19,6 +20,8 @@ with tempfile.TemporaryDirectory() as folder:
                                 "--no-first-run", "--no-default-browser-check",
                                 "--user-data-dir="+folder+"/profile","--app="+uri])
     try:
+        time.sleep(2)
+        print("Applications", [(app.get_name(),[(f.get_name(),f.get_role_name()) for f in watch.children(app)]) for app in watch.children(watch.desktop)])
         for _ in range(25):
             time.sleep(1)
             for frame in watch.frames():

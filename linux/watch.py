@@ -25,6 +25,12 @@ def children(node):
 
 
 def frames():
+    # Process desktop child additions and removals before reading AT-SPI's cache.
+    context = GLib.MainContext.default()
+    for _ in range(200):
+        if not context.iteration(False):
+            break
+    desktop.clear_cache()
     for app in children(desktop):
         try:
             if not re.search("chrome|chromium|brave|edge|firefox", app.get_name(), re.I):
@@ -51,7 +57,7 @@ def walk(root, target):
 
 
 def document_url(doc):
-    return doc.get_document_iface().get_document_attribute_value("DocURL") or ""
+    return Atspi.Document.get_document_attribute_value(doc, "DocURL") or ""
 
 
 def read_links(doc):
