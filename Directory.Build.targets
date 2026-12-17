@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <_EnvFile>$(MSBuildThisFileDirectory).env</_EnvFile>
+    <_EnvText Condition="Exists('$(_EnvFile)')">$([System.IO.File]::ReadAllText('$(_EnvFile)'))</_EnvText>
+    <_IdLine>$([System.Text.RegularExpressions.Regex]::Match('$(_EnvText)', '(?m)^[ \t]*DISCORD_APPLICATION_ID[ \t]*=[ \t]*[1-9][0-9]{16,19}[ \t]*\r?$').Value)</_IdLine>
+    <_DiscordId>$([System.Text.RegularExpressions.Regex]::Replace('$(_IdLine)', '[^0-9]', ''))</_DiscordId>
+    <_BuildHelp>Application ID ausente ou invalido. Acesse https://discord.com/developers/applications, crie ou selecione um app e copie General Information > Application ID. Copie .env.example para .env na raiz e preencha DISCORD_APPLICATION_ID=seu_numero (somente digitos). Nunca use tokens.</_BuildHelp>
+  </PropertyGroup>
+  <Target Name="ValidateDiscordId" BeforeTargets="PrepareForBuild;CoreCompile;Publish">
+    <Error Condition="'$(_DiscordId)' == ''" Text="$(_BuildHelp)" />
+    <Error Condition="'$(_DiscordId.Length)' == '20' and $([System.String]::CompareOrdinal('$(_DiscordId)', '18446744073709551615')) &gt; 0" Text="$(_BuildHelp)" />
+  </Target>
+  <ItemGroup>
+    <AssemblyMetadata Include="DiscordApplicationId" Value="$(_DiscordId)" />
+  </ItemGroup>
+  <!-- WebView2 also references WPF by default. Both projects use only WinForms. -->
+  <Target Name="ExcludeUnusedWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>

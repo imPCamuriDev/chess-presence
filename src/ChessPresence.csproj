@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Chess.com</AssemblyName>
+    <ApplicationIcon>chess.ico</ApplicationIcon>
+    <Product>Chess.com Desktop RPC</Product>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+    <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Checks" />
+    <Compile Include="../BuildConfig.cs" />
+    <Content Include="Review\**\*" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\node_modules\stockfish\bin\stockfish-19-lite-single.*;..\node_modules\stockfish\Copying.txt;..\node_modules\chess.js\dist\esm\chess.js;..\node_modules\chess.js\LICENSE" Link="Review\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+bin/
+obj/
+*.user
+app/
+.vs/
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+*.lnk
+*.pgn
+*.log
+application-id.txt
+.idea/
+.vscode/

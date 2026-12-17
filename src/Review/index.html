@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:">
+<title>Revisão de partidas</title>
+<link rel="stylesheet" href="style.css">
+<main><section>
+<div class="player" id="topName"></div>
+<div class="arena">
+<div id="meter" title="Avaliação pelas brancas"><div id="balance"></div><b id="value"></b></div>
+<div id="board"><div id="grid"></div><svg id="overlay" viewBox="0 0 800 800"><path id="arrow" fill="#128347" opacity=".86"/></svg></div>
+</div>
+<div class="player" id="bottomName"></div>
+<nav><button id="flip" title="Inverter tabuleiro">⇅</button><button id="prev">‹ Anterior</button><button id="after">Ver sugestão</button><button id="next">Próximo ›</button></nav>
+</section><aside>
+<header><strong>♞ &nbsp;Revisão da partida</strong><button id="open" aria-expanded="true">Importar ⌄</button></header>
+<form><input required id="user" placeholder="Usuário do Chess.com" pattern="[a-zA-Z0-9_\-]{1,50}" maxlength="50"><input type="month" id="month" required><button id="search">Buscar</button>
+<select id="games" aria-label="Partida"><option>Partidas do mês</option></select>
+<label class="button">Abrir PGN<input hidden id="file" type="file" accept=".pgn,.txt"></label>
+<button type="button" id="paste">Colar PGN</button></form>
+<div class="row"><b id="state">Importe uma partida concluída</b><button id="stop" hidden>Parar</button></div>
+<progress max="1" value="0"></progress>
+<div id="info">Busque seu usuário e selecione uma partida ou importe um PGN. A seta verde indica a sugestão do motor antes do lance.</div>
+<button id="actual" hidden title="Ver a resposta jogada no tabuleiro"></button>
+<div id="variation" hidden><button id="rewind">↶ Ver antes</button> <button id="follow">Seguir sugestão →</button></div>
+<div class="row"><select id="side"><option value="">Ambos os lados</option><option value="w">Brancas</option><option value="b">Pretas</option></select>
+<button id="issues">Imprecisões e erros</button></div>
+<div id="summary"></div>
+<div class="columns"><span>Lance</span><span>Classificação</span><span>Melhor</span></div>
+<div id="list"></div>
+<footer title="Avaliação pelas brancas em peões. Brilhante é uma estimativa de sacrifício.">Stockfish 19 Lite &nbsp; · &nbsp; Análise local &nbsp; · &nbsp; Classificações próprias</footer>
+</aside></main>
+<dialog><h2>Importar partida concluída</h2><textarea placeholder="Cole aqui o PGN completo, incluindo o resultado"></textarea><nav><button id="cancel">Cancelar</button><button id="import">Analisar</button></nav></dialog>
+<script type="module" src="review.js"></script></html>

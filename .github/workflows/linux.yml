@@ -1,0 +1,25 @@
+name: Linux
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recusar build sem ID
+        run: |
+          if ./build.sh > failure.log 2>&1; then exit 1; fi
+          grep -F "DISCORD_APPLICATION_ID" failure.log
+      - name: Compilar com ID fictício e testar a revisão sem abrir o Discord
+        run: |
+          echo 'DISCORD_APPLICATION_ID=123456789012345678' > .env
+          ./build.sh
+          ./dist/linux/ChessPresence --check
